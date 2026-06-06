@@ -176,7 +176,21 @@ def extract_image_urls(data: dict[str, Any]) -> list[str]:
 
 def create_video_task(prompt: str, image_url: str | None = None, width: int = 1152,
                       height: int = 768, num_frames: int = 81, frame_rate: float = 24,
-                      seed: int | None = None, negative_prompt: str | None = None) -> dict[str, Any]:
+                      seed: int | None = None, negative_prompt: str | None = None,
+                      image_list: list[str] | None = None, mode: str | None = None,
+                      extra_body: dict | None = None) -> dict[str, Any]:
+    """Create a video generation task.
+
+    Args:
+        prompt: English text description of the video.
+        image_url: Single image URL for image-to-video.
+        image_list: List of image URLs/paths for keyframe mode.
+        mode: Generation mode, e.g. 'keyframes' for multi-image keyframe animation.
+        extra_body: Additional fields passed verbatim in extra_body of the API call.
+
+    Either image_url, image_list, or neither may be provided.
+    When image_list is provided, mode defaults to 'keyframes'.
+    """
     payload: dict[str, Any] = {
         "model": VIDEO_MODEL,
         "prompt": prompt,
@@ -185,8 +199,19 @@ def create_video_task(prompt: str, image_url: str | None = None, width: int = 11
         "num_frames": num_frames,
         "frame_rate": frame_rate,
     }
+    # Single image mode (existing behavior)
     if image_url:
         payload["image"] = image_url
+    # Keyframe / multi-image mode (new)
+    if image_list and len(image_list) > 0:
+        if mode is None:
+            mode = "keyframes"
+        payload["extra_body"] = extra_body if extra_body else {}
+        payload["extra_body"]["image"] = image_list
+        if mode:
+            payload["extra_body"]["mode"] = mode
+    elif mode:
+        payload["mode"] = mode
     if seed is not None:
         payload["seed"] = seed
     if negative_prompt:

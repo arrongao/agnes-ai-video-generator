@@ -69,6 +69,8 @@ python scripts/generate_images.py --script ./output/script.json [--output-dir ./
 
 ### Step 3 - 图片转视频
 
+**模式 A：脚本驱动（默认）**
+
 ```bash
 python scripts/generate_videos.py --script ./output/script.json [--output-dir ./output] [--num-frames 81] [--frame-rate 24]
 ```
@@ -84,6 +86,29 @@ python scripts/generate_videos.py --script ./output/script.json [--output-dir ./
 - `--raw`：输出原始 API 响应
 
 输出：`{output_dir}/videos/scene_N.mp4`，每镜一段视频；更新 `script.json` 中每镜的 `video_path`
+
+**模式 B：自定义图片 + 提示词（单图单视频）**
+
+```bash
+python scripts/generate_videos.py --prompt "请基于图片生成广告宣传视频" --images img1.png,img2.png --output-dir ./output
+```
+
+参数：
+- `--prompt`：视频描述提示词（必填）
+- `--images`：逗号分隔的本地图片文件路径列表（必填）
+- `--mode`：`single`（默认）= 每张图片生成一段视频，`keyframes` = 多张图片作为关键帧生成一段视频
+- `--num-frames`：默认 121（约 5 秒），关键帧模式建议 121
+- 其余参数同上
+
+**模式 C：多图关键帧动画**
+
+```bash
+python scripts/generate_videos.py --prompt "从这张照片过渡到那张照片" --mode keyframes --images img1.png,img2.png,img3.png --num-frames 121
+```
+
+输出：`{output_dir}/videos/output.mp4`，包含所有图片关键帧的过渡动画；同时生成 `script.json`
+
+输出：`{output_dir}/videos/output_N.mp4`，每张图片对应一个视频；同时更新 `script.json`
 
 ### Step 4 - 下载素材
 
